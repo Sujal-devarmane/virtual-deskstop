@@ -1,0 +1,22 @@
+{
+  "name": "Cloud Virtual Desktop",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": {
+    "cpus": 2
+  },
+  "forwardPorts": [8080, 3000],
+  "portsAttributes": {
+    "8080": {
+      "label": "Portal",
+      "onAutoForward": "openBrowser"
+    },
+    "3000": {
+      "label": "Cloud Desktop",
+      "onAutoForward": "notify"
+    }
+  },
+  "postStartCommand": "bash scripts/start.sh"
+}

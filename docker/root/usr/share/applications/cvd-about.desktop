@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=About this Cloud Desktop
+Comment=Show the cloud machine this desktop is running on
+Exec=konsole --hold -e /usr/local/bin/cvd-info
+Icon=computer
+Terminal=false
+Categories=System;Utility;

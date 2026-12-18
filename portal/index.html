@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Virtual Desktop - Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">CVD</div>
+      <div>
+        <h1>Cloud Virtual Desktop</h1>
+        <p class="sub">Desktop-as-a-Service prototype &middot; PBL Project</p>
+      </div>
+    </div>
+    <span id="status-pill" class="pill pill-unknown">Checking...</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h2>Your desktop is running in the cloud</h2>
+        <p>An Ubuntu desktop with the KDE interface runs on a cloud virtual machine.
+           Your device only displays it, so any browser on any device can use it.</p>
+        <a id="launch" class="btn" href="#" target="_blank" rel="noopener">Launch Desktop &rarr;</a>
+        <p class="hint">Opens in a new tab. Press F11 for full screen.</p>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h3>Desktop container</h3>
+        <dl>
+          <dt>Status</dt><dd id="d-status">-</dd>
+          <dt>CPU usage</dt><dd id="d-cpu">-</dd>
+          <dt>Memory usage</dt><dd id="d-mem">-</dd>
+          <dt>Started at</dt><dd id="d-started">-</dd>
+        </dl>
+      </article>
+
+      <article class="card">
+        <h3>Cloud virtual machine</h3>
+        <dl>
+          <dt>Codespace</dt><dd id="v-codespace">-</dd>
+          <dt>Operating system</dt><dd id="v-os">-</dd>
+          <dt>CPU</dt><dd id="v-cpu">-</dd>
+          <dt>RAM</dt><dd id="v-ram">-</dd>
+          <dt>Free disk</dt><dd id="v-disk">-</dd>
+        </dl>
+      </article>
+
+      <article class="card wide">
+        <h3>How it works</h3>
+        <ol class="flow">
+          <li><b>Browser</b><span>Any device, nothing installed</span></li>
+          <li><b>Secure proxy</b><span>HTTPS, GitHub login only</span></li>
+          <li><b>Cloud VM</b><span>GitHub Codespace (IaaS)</span></li>
+          <li><b>Docker</b><span>Our custom desktop image</span></li>
+          <li><b>KDE desktop</b><span>Chrome, LibreOffice, VLC</span></li>
+        </ol>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <span>Last updated: <b id="updated">-</b></span>
+    <span>Data refreshes automatically every 10 seconds</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

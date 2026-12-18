@@ -1,0 +1,7 @@
+# User data from the cloud desktop (large, personal)
+data/
+
+# Generated at runtime
+portal/info.json
+portal/info.json.tmp
+proof-report.txt

@@ -1,0 +1,35 @@
+# ============================================================
+#  Cloud Virtual Desktop - deployment definition
+#  Two services:
+#    desktop : our custom Ubuntu KDE desktop image (port 3000)
+#    portal  : our web portal / dashboard (port 8080)
+# ============================================================
+
+services:
+  desktop:
+    build: ./docker
+    image: cloud-virtual-desktop:1.0
+    container_name: cvd-desktop
+    shm_size: "1gb"                # shared memory needed by the desktop
+    environment:
+      - PUID=1000                  # run as normal user, not root
+      - PGID=1000
+      - TZ=Asia/Kolkata
+      - TITLE=Cloud Virtual Desktop
+    volumes:
+      - ./data/home:/config        # persistent user home (survives rebuilds)
+      - ./:/project:ro             # project source code, read-only, for "cvd code"
+    ports:
+      - "3000:3000"                # web desktop stream
+    restart: unless-stopped
+
+  portal:
+    image: nginx:alpine
+    container_name: cvd-portal
+    volumes:
+      - ./portal:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"                  # portal / dashboard
+    depends_on:
+      - desktop
+    restart: unless-stopped
