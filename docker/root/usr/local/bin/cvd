@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# ============================================================
+#  cvd - Cloud Virtual Desktop command tool
+#  Runs INSIDE the virtual desktop's terminal (Konsole).
+#  Usage: cvd <command>      Type "cvd help" for the list.
+# ============================================================
+
+C='\033[1;36m'; G='\033[1;32m'; Y='\033[1;33m'; B='\033[1m'; N='\033[0m'
+line() { printf '%*s\n' 62 '' | tr ' ' '-'; }
+title() { echo; line; echo -e "${C}  $1${N}"; line; }
+
+cmd_banner() {
+  echo -e "${C}"
+  echo "  ============================================================"
+  echo "          CLOUD VIRTUAL DESKTOP  -  Desktop-as-a-Service"
+  echo "  ============================================================"
+  echo -e "${N}  Machine : ${B}$(hostname)${N}   CPU: ${B}$(nproc) cores${N}   RAM: ${B}$(free -h | awk '/Mem:/ {print $2}')${N}"
+  echo -e "  User    : ${B}$(whoami)${N}   Time: ${B}$(date '+%d-%m-%Y %H:%M')${N}"
+  echo -e "  This terminal runs on a ${G}cloud server${N}, not on your device."
+  echo -e "  Type ${Y}cvd help${N} to see the project commands."
+  echo
+}
+
+cmd_help() {
+  title "CLOUD VIRTUAL DESKTOP - COMMANDS"
+  echo -e "  ${Y}cvd info${N}      Full report of the cloud machine (proof it is not the laptop)"
+  echo -e "  ${Y}cvd usage${N}     Live CPU and memory use, top 5 programs"
+  echo -e "  ${Y}cvd apps${N}      List the applications installed in this desktop"
+  echo -e "  ${Y}cvd network${N}   Cloud server's IP address and internet check"
+  echo -e "  ${Y}cvd storage${N}   Disk space and the largest folders in your home"
+  echo -e "  ${Y}cvd demo${N}      Create a demo file to show cloud storage"
+  echo -e "  ${Y}cvd code${N}      Show this project's source code files"
+  echo -e "  ${Y}cvd help${N}      Show this list"
+  line
+  echo "  Normal Linux commands also work: ls, pwd, whoami, hostname,"
+  echo "  top, free -h, df -h, uname -a, cat, nano, kate <file> ..."
+  line
+}
+
+cmd_info() { /usr/local/bin/cvd-info; }
+
+cmd_usage() {
+  title "LIVE RESOURCE USAGE"
+  echo -e "  CPU cores    : ${B}$(nproc)${N}"
+  echo -e "  Load average : ${B}$(cut -d' ' -f1-3 /proc/loadavg)${N}  (1, 5, 15 min)"
+  free -h | awk '/Mem:/ {printf "  Memory       : \033[1m%s used of %s\033[0m (%s free)\n", $3, $2, $7}'
+  echo
+  echo "  Top 5 programs by CPU:"
+  ps -eo pid,pcpu,pmem,comm --sort=-pcpu | head -6 | sed 's/^/    /'
+  line
+}
+
+cmd_apps() {
+  title "INSTALLED APPLICATIONS"
+  for f in /usr/share/applications/*.desktop; do
+    grep -q '^NoDisplay=true' "$f" && continue
+    grep -m1 '^Name=' "$f" | cut -d= -f2
+  done | sort -u | { command -v column >/dev/null && column -c 70 || cat; } | sed 's/^/  /'
+  line
+  echo "  Total: $(for f in /usr/share/applications/*.desktop; do grep -q '^NoDisplay=true' "$f" || echo x; done | wc -l) applications"
+}
+
+cmd_network() {
+  title "NETWORK"
+  echo -e "  Hostname    : ${B}$(hostname)${N}"
+  echo -e "  Private IP  : ${B}$(hostname -I 2>/dev/null | awk '{print $1}')${N}"
+  echo -e "  Public IP   : ${B}$(wget -qO- --timeout=5 https://api.ipify.org 2>/dev/null || echo unavailable)${N}"
+  if wget -q --spider --timeout=5 https://www.google.com; then
+    echo -e "  Internet    : ${G}connected${N} (through the cloud server)"
+  else
+    echo -e "  Internet    : ${Y}not reachable${N}"
+  fi
+  line
+  echo "  Websites opened in this desktop use the cloud server's"
+  echo "  internet connection, not your device's."
+  line
+}
+
+cmd_storage() {
+  title "STORAGE"
+  df -h "$HOME" | awk 'NR==2 {printf "  Home disk : \033[1m%s total, %s used, %s free\033[0m\n", $2, $3, $4}'
+  echo "  Home path : $HOME   (saved on the cloud VM in data/home)"
+  echo
+  echo "  Largest folders in your home:"
+  du -sh "$HOME"/* 2>/dev/null | sort -rh | head -5 | sed 's/^/    /'
+  line
+}
+
+cmd_demo() {
+  mkdir -p "$HOME/Desktop"
+  local f="$HOME/Desktop/cloud-demo.txt"
+  {
+    echo "Cloud Virtual Desktop - demo file"
+    echo "Created : $(date '+%d-%m-%Y %H:%M:%S %Z')"
+    echo "Machine : $(hostname)"
+    echo "User    : $(whoami)"
+    echo "This file is stored on the cloud server, not on the user's device."
+  } > "$f"
+  title "DEMO FILE CREATED"
+  cat "$f" | sed 's/^/  /'
+  line
+  echo "  Saved at: $f"
+  echo "  Open it in Dolphin (file manager) or run: kate $f"
+  line
+}
+
+cmd_code() {
+  title "PROJECT SOURCE CODE  (/project, read-only)"
+  if [ -d /project ]; then
+    (cd /project && find . -path ./data -prune -o -path ./.git -prune -o -type f -print | sort | sed 's|^\./|  |')
+    line
+    echo "  Open a file, for example:  kate /project/docker/Dockerfile"
+  else
+    echo "  Project folder is not mounted in this container."
+  fi
+  line
+}
+
+case "${1:-help}" in
+  banner)  cmd_banner ;;
+  help|-h|--help) cmd_help ;;
+  info)    cmd_info ;;
+  usage)   cmd_usage ;;
+  apps)    cmd_apps ;;
+  network) cmd_network ;;
+  storage) cmd_storage ;;
+  demo)    cmd_demo ;;
+  code)    cmd_code ;;
+  *) echo "Unknown command: $1"; cmd_help ;;
+esac
